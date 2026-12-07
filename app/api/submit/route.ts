@@ -3,11 +3,14 @@
 
 import { NextResponse } from "next/server";
 
+// Google Apps Script web app (google-apps-script/Code.gs). GOOGLE_SCRIPT_URL overrides it if set.
+const SCRIPT_URL =
+  "https://script.google.com/macros/s/AKfycbyDhcgpA4wr72YbKHXW2Btn0FFkIkDT8wF4tu9Issq-uezGdoymsmgMIM0fYnIVo_PTZg/exec";
+
 const clip = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
 
 export async function POST(req: Request) {
-  const url = process.env.GOOGLE_SCRIPT_URL;
-  if (!url) return NextResponse.json({ ok: false, error: "GOOGLE_SCRIPT_URL is not configured" }, { status: 500 });
+  const url = process.env.GOOGLE_SCRIPT_URL || SCRIPT_URL;
 
   let body: Record<string, unknown>;
   try {
