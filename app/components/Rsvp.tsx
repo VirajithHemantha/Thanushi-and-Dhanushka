@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Heart, Send } from "lucide-react";
+import { Heart, Phone, Send } from "lucide-react";
 import { useState } from "react";
 import { C, F, invitation as inv } from "../data";
 import { Reveal } from "./ui";
@@ -9,19 +9,32 @@ import { Reveal } from "./ui";
 const label = "text-[0.68rem] uppercase tracking-[0.18em]";
 const border = "1px solid rgba(199, 162, 75, 0.45)";
 
-export default function Rsvp() {
-  const [name, setName] = useState("");
+export default function Rsvp({ guest = "" }: { guest?: string }) {
+  const [name, setName] = useState(guest);
   const [attending, setAttending] = useState<boolean | null>(null);
   const [guests, setGuests] = useState(1);
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (attending === null) return setError("Please let us know if you can attend.");
     setError("");
-    // TODO: send { name, attending, guests } to your backend here
-    setSent(true);
+    setSending(true);
+    try {
+      const res = await fetch("/api/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "rsvp", name, attending, guests, invitedAs: guest }),
+      });
+      if (!res.ok) throw new Error();
+      setSent(true);
+    } catch {
+      setError("Sorry, we couldn't send your RSVP. Please try again, or call us on the numbers above.");
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -39,8 +52,20 @@ export default function Rsvp() {
         <p className="mx-auto mb-3 max-w-[46ch]" style={{ color: C.muted }}>
           Your presence is the greatest gift. Please let us know if you will be joining us.
         </p>
-        <p className="mb-9 text-[0.7rem] uppercase tracking-[0.26em]" style={{ fontFamily: F.sans, color: C.gold }}>
+        <p className="mb-3 text-[0.7rem] uppercase tracking-[0.26em]" style={{ fontFamily: F.sans, color: C.gold }}>
           {inv.rsvpBy}
+        </p>
+        <p className="mb-9 flex flex-wrap items-center justify-center gap-x-3 gap-y-1" style={{ color: C.ink }}>
+          <Phone className="h-4 w-4" style={{ color: C.gold }} aria-hidden />
+          <span>{inv.rsvpContact.name}:</span>
+          {inv.rsvpContact.phones.map((p, i) => (
+            <span key={p} className="whitespace-nowrap">
+              {i > 0 && <span aria-hidden="true" style={{ color: C.goldLight }}>| </span>}
+              <a href={`tel:+94${p.replace(/\D/g, "").replace(/^0/, "")}`} className="underline decoration-1 underline-offset-4" style={{ color: C.green, textDecorationColor: C.goldLight }}>
+                {p}
+              </a>
+            </span>
+          ))}
         </p>
 
         <form
@@ -132,11 +157,12 @@ export default function Rsvp() {
 
                 <button
                   type="submit"
-                  className="inline-flex w-full items-center justify-center gap-2.5 rounded-full py-4 text-[0.8rem] font-semibold uppercase tracking-[0.22em] transition-transform duration-200 hover:-translate-y-0.5 active:scale-95"
+                  disabled={sending}
+                  className="inline-flex w-full disabled:cursor-wait disabled:opacity-70 items-center justify-center gap-2.5 rounded-full py-4 text-[0.8rem] font-semibold uppercase tracking-[0.22em] transition-transform duration-200 hover:-translate-y-0.5 active:scale-95"
                   style={{ fontFamily: F.sans, background: "linear-gradient(135deg,#587261,#3E5341)", color: C.cream, boxShadow: "0 14px 30px -12px rgba(47,65,55,0.55)" }}
                 >
                   <Send className="h-3.5 w-3.5" aria-hidden />
-                  Send our RSVP
+                  {sending ? "Sending…" : "Send our RSVP"}
                 </button>
               </motion.div>
             )}

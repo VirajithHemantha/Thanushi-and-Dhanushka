@@ -8,6 +8,7 @@ import Countdown from "./Countdown";
 import Curtain from "./Curtain";
 import Rsvp from "./Rsvp";
 import SaveTheDate from "./SaveTheDate";
+import Wishes from "./Wishes";
 import { archCard, DiamondDivider, Photo, Reveal, RingsIcon, SectionTitle } from "./ui";
 
 const NAV = [
@@ -47,7 +48,8 @@ function Initials({ amp }: { amp: string }) {
   );
 }
 
-export default function Invitation() {
+/** `guest` is the personalised display name (e.g. "Mr. Sanjaya"), or "" for the generic invitation. */
+export default function Invitation({ guest = "" }: { guest?: string }) {
   const [opened, setOpened] = useState(false);
   const [active, setActive] = useState("hero");
   const audio = useRef<HTMLAudioElement>(null);
@@ -59,12 +61,12 @@ export default function Invitation() {
 
     // highlight the nav link for the section in view
   useEffect(() => {
-    const ids = [...NAV.map((n) => n.id), "dresscode", "countdown"];
+    const ids = [...NAV.map((n) => n.id), "dresscode", "countdown", "wishes"];
     const obs = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
           if (!e.isIntersecting) return;
-          const id = e.target.id === "dresscode" ? "events" : e.target.id === "countdown" ? "hero" : e.target.id;
+          const id = e.target.id === "dresscode" ? "events" : e.target.id === "countdown" ? "hero" : e.target.id === "wishes" ? "rsvp" : e.target.id;
           setActive(id);
         });
       },
@@ -94,7 +96,7 @@ export default function Invitation() {
       }}
     >
       <audio ref={audio} src="/eucalyptus-seal/music.mp3" loop preload="auto" />
-      <Curtain open={opened} onOpen={open} />
+      <Curtain open={opened} onOpen={open} guest={guest} />
 
       {/* backdrops */}
       <div
@@ -177,9 +179,16 @@ export default function Invitation() {
               animate={opened ? { opacity: 1, y: 0 } : undefined}
               transition={{ duration: 1, delay: 0.9, ease }}
             >
-              <span className="text-[0.72rem] font-medium uppercase tracking-[0.34em]" style={{ fontFamily: F.sans, color: C.gold }}>
-                Together with their families
-              </span>
+              <div className="flex max-w-[36ch] flex-col items-center gap-1 text-[0.92rem] leading-snug" style={{ color: C.ink, textWrap: "balance" }}>
+                <span className="text-[0.66rem] font-medium uppercase tracking-[0.3em]" style={{ fontFamily: F.sans, color: C.gold }}>
+                  Loving daughter of
+                </span>
+                <span>{inv.parents.bride}</span>
+                <span className="my-1 text-[0.66rem] font-medium uppercase tracking-[0.3em]" style={{ fontFamily: F.sans, color: C.gold }}>
+                  together with loving son of
+                </span>
+                <span>{inv.parents.groom}</span>
+              </div>
               <h2 className="my-1" style={{ fontFamily: F.deco, color: C.green, lineHeight: 1 }}>
                 <span className="block uppercase tracking-[0.04em]" style={{ fontSize: "clamp(2.6rem, 7vw, 4.6rem)" }}>
                   {inv.bride}
@@ -191,9 +200,22 @@ export default function Invitation() {
                   {inv.groom}
                 </span>
               </h2>
-              <p className="max-w-[30ch] text-sm uppercase leading-[1.85] tracking-[0.15em] sm:text-[0.95rem]" style={{ color: C.ink, textWrap: "balance" }}>
-                request the honour of your presence at the celebration of their marriage
-              </p>
+              {guest ? (
+                <p className="flex max-w-[32ch] flex-col items-center gap-1 text-sm uppercase leading-[1.85] tracking-[0.15em] sm:text-[0.95rem]" style={{ color: C.ink, textWrap: "balance" }}>
+                  <span>We cordially invite</span>
+                  <span
+                    className="normal-case tracking-normal"
+                    style={{ fontFamily: F.script, color: C.gold, fontSize: "clamp(2rem, 5vw, 2.8rem)", lineHeight: 1.15, overflowWrap: "anywhere" }}
+                  >
+                    {guest}
+                  </span>
+                  <span>to celebrate our special day with us</span>
+                </p>
+              ) : (
+                <p className="max-w-[30ch] text-sm uppercase leading-[1.85] tracking-[0.15em] sm:text-[0.95rem]" style={{ color: C.ink, textWrap: "balance" }}>
+                  request the honour of your presence at the celebration of their marriage
+                </p>
+              )}
               <DiamondDivider />
               <p className="text-[0.95rem] uppercase tracking-[0.2em]" style={{ fontFamily: F.sans, color: C.green }}>
                 {inv.dateLong}
@@ -237,7 +259,7 @@ export default function Invitation() {
             className="group relative mx-auto w-[min(88%,420px)] overflow-hidden"
             style={{ aspectRatio: "4 / 5", borderRadius: "260px 260px 18px 18px", border: "1px solid rgba(199, 162, 75, 0.35)", boxShadow: "0 30px 60px -34px rgba(70,40,30,0.45)", background: "#fff" }}
           >
-            <Photo src={inv.storyPhoto} fit="contain" alt={`Illustration of ${inv.bride} and ${inv.groom}`} />
+            <Photo src={inv.storyPhoto} alt={`${inv.bride} and ${inv.groom}`} />
             <div aria-hidden="true" className="pointer-events-none absolute inset-2.5" style={{ borderRadius: "248px 248px 12px 12px", border: "1px solid rgba(199, 162, 75, 0.45)" }} />
           </Reveal>
         </section>
@@ -372,7 +394,11 @@ export default function Invitation() {
       </div>
 
       <div className="relative" style={{ zIndex: 2 }}>
-        <Rsvp />
+        <Rsvp guest={guest} />
+      </div>
+
+      <div className="relative" style={{ zIndex: 2 }}>
+        <Wishes guest={guest} />
       </div>
 
       {/* footer */}
@@ -399,13 +425,15 @@ export default function Invitation() {
                 className="mx-auto mb-8 w-[min(72%,280px)] overflow-hidden"
                 style={{ aspectRatio: "2 / 3", borderRadius: "200px 200px 16px 16px", border: "1px solid rgba(216,190,132,0.6)", boxShadow: "0 24px 48px -24px rgba(10,20,14,0.7)", padding: 6, background: "rgba(255,253,248,0.12)" }}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/photos/save-the-date.webp"
-                  alt={`Illustration of ${inv.bride} and ${inv.groom}`}
-                  className="h-full w-full object-cover"
-                  style={{ borderRadius: "194px 194px 11px 11px" }}
-                />
+                {inv.footerPhoto && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={inv.footerPhoto}
+                    alt={`${inv.bride} and ${inv.groom}`}
+                    className="h-full w-full object-cover"
+                    style={{ borderRadius: "194px 194px 11px 11px" }}
+                  />
+                )}
               </div>
               <div className="text-[0.9rem] uppercase tracking-[0.4em]" style={{ fontFamily: F.sans, opacity: 0.9 }}>
                 Save the date

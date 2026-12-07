@@ -8,7 +8,7 @@ import { C, F, invitation as inv } from "../data";
 const shadow = "0 1px 10px rgba(255,253,248,0.9)";
 const ease = [0.65, 0, 0.35, 1] as const;
 
-export default function Curtain({ open, onOpen }: { open: boolean; onOpen: () => void }) {
+export default function Curtain({ open, onOpen, guest = "" }: { open: boolean; onOpen: () => void; guest?: string }) {
   // lock page scroll while the curtain is closed
   useEffect(() => {
     document.documentElement.style.overflow = open ? "" : "hidden";
@@ -75,6 +75,11 @@ export default function Curtain({ open, onOpen }: { open: boolean; onOpen: () =>
                   <Heart className="h-10 w-10 fill-current" style={{ color: C.gold, filter: "drop-shadow(0 2px 6px rgba(150,120,60,0.3))" }} aria-hidden />
                 </motion.span>
               </div>
+              {guest && (
+                <p className="mb-2" style={{ fontFamily: F.script, color: C.green, fontSize: "clamp(1.7rem,6vw,2.2rem)", lineHeight: 1.1, textShadow: shadow, overflowWrap: "anywhere" }}>
+                  Dear {guest}
+                </p>
+              )}
               <p className="mb-4 text-[10px] uppercase tracking-[0.5em]" style={{ fontFamily: F.sans, color: C.gold, textShadow: shadow }}>
                 You&apos;re Invited
               </p>

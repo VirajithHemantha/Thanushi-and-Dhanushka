@@ -25,25 +25,35 @@ export const F = {
 };
 
 export const invitation = {
-  bride: "Nethmi",
-  groom: "Kavindu",
-  initials: ["N", "K"] as const,
+  bride: "Tharushi",
+  groom: "Dhanushka",
+  initials: ["T", "D"] as const,
+  parents: {
+    bride: "Mr. E. D. Jayasekara & Mrs. E. K. A. D. Priyadarshani",
+    groom: "Mr. U. Sisira Perera & Mrs. J. Greta Padmini",
+  },
   // ISO date-time with Sri Lanka offset — drives the countdown & calendar links
-  weddingStart: "2027-12-12T09:45:00+05:30",
-  weddingEnd: "2027-12-12T23:30:00+05:30",
-  dateLong: "Sunday, December 12, 2027",
-  dateShort: "12 . 12 . 27",
-  rsvpBy: "Kindly respond by the 15th of November 2027",
+  // NOTE: the printed card says "Monday, January 18, 2026", but 18 Jan 2026 is a Sunday
+  // (and already past); Monday the 18th of January is in 2027.
+  weddingStart: "2027-01-18T09:30:00+05:30",
+  weddingEnd: "2027-01-18T16:00:00+05:30",
+  dateLong: "Monday, January 18, 2027",
+  dateShort: "18 . 01 . 27",
+  rsvpBy: "RSVP — regrets only",
+  rsvpContact: {
+    name: "Tharushi",
+    phones: ["076 151 3244", "075 087 1871"],
+  },
   maxGuests: 4,
 
   // Photos (set to null to show the "Your photo" placeholder)
-  heroPhoto: "/photos/hero.webp" as string | null,
-  storyPhoto: "/photos/story.webp" as string | null,
-
+  heroPhoto: "/photos/couple-standing.webp" as string | null,
+  storyPhoto: "/photos/couple-closeup.webp" as string | null,
+  footerPhoto: "/photos/couple-standing.webp" as string | null,
 
   events: [
-    { icon: "rings", title: "PORUWA CEREMONY", time: "9:45 AM", place: "Jetwing Lighthouse, Galle", detail: "Traditional Poruwa ceremony on the Ocean Lawn" },
-    { icon: "utensils", title: "RECEPTION", time: "6:30 PM", place: "Jetwing Lighthouse, Galle", detail: "Dinner, music and dancing in the Ballroom" },
+    { icon: "utensils", title: "WEDDING CELEBRATION", time: "9:30 AM – 4:00 PM", place: "Hotel Royal Grand Paradise, Kelaniya", detail: "Join us for a day of love, laughter and celebration" },
+    { icon: "rings", title: "PORUWA CEREMONY", time: "10:41 AM", place: "Hotel Royal Grand Paradise, Kelaniya", detail: "Traditional Poruwa ceremony at the auspicious time" },
   ],
 
   dressCode: {
@@ -53,8 +63,7 @@ export const invitation = {
   },
 
   venue: {
-    name: "Jetwing Lighthouse",
-    address: "Dadella, Galle 80000, Sri Lanka",
+    name: "Hotel Royal Grand Paradise",
+    address: "Kelaniya, Sri Lanka",
   },
-
 };
